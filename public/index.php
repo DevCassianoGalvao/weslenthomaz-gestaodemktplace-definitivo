@@ -22,6 +22,17 @@ require __DIR__ . '/../app/Core/helpers.php';
 
 $config = require __DIR__ . '/../config/config.php';
 $basePath = rtrim($config['BASE_PATH'] ?? '', '/');
+
+// Servidor MCP (integração com ChatGPT/Claude): atende antes da sessão, autenticado só pela chave.
+$mcpPath = (string) (parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/');
+if ($basePath !== '' && str_starts_with($mcpPath, $basePath)) {
+    $mcpPath = substr($mcpPath, strlen($basePath));
+}
+if (preg_match('#^/mcp(?:/([A-Za-z0-9_\-]{10,128}))?/?$#', $mcpPath, $mcpMatch)) {
+    (new App\Mcp\Server())->handle($mcpMatch[1] ?? null);
+    exit;
+}
+
 $sessionLifetime = 12 * 60 * 60;
 
 // Mantém sessões longas para preenchimentos demorados; o keepalive autenticado
@@ -46,6 +57,7 @@ use App\Controllers\ExportController;
 use App\Controllers\HistoryController;
 use App\Controllers\HomeController;
 use App\Controllers\MarketplaceController;
+use App\Controllers\McpController;
 use App\Controllers\PeriodController;
 use App\Core\Router;
 use App\Middleware\AuthMiddleware;
@@ -122,6 +134,10 @@ $router->post('/collaborators', [new CollaboratorController(), 'store'], $adminO
 $router->post('/collaborators/{id}/marketplaces', [new CollaboratorController(), 'updateMarketplaces'], $adminOnly);
 
 $router->post('/clients/{id}/delete', [new ClientController(), 'delete'], $adminOnly);
+
+$router->get('/integracao-ia', [new McpController(), 'index'], $adminOnly);
+$router->post('/integracao-ia', [new McpController(), 'store'], $adminOnly);
+$router->post('/integracao-ia/{id}/revogar', [new McpController(), 'revoke'], $adminOnly);
 
 $router->get('/history', [new HistoryController(), 'index'], $adminOnly);
 $router->get('/history/export', [new HistoryController(), 'exportCsv'], $adminOnly);

@@ -178,6 +178,17 @@ class User
         return $collaborators;
     }
 
+    /** Usuários para escolher em selects (ex: dono de uma chave da Integração IA). */
+    public static function allForSelect(): array
+    {
+        return Database::connection()->query(
+            "SELECT u.id, u.name, u.email, u.role, c.name AS client_name
+             FROM users u
+             LEFT JOIN clients c ON c.id = u.client_id
+             ORDER BY FIELD(u.role, 'admin', 'operator', 'client'), u.name"
+        )->fetchAll();
+    }
+
     /** Senha inicial gerada pelo sistema (PRD 5.3) — evita caracteres ambíguos (0/O, 1/l/I). */
     public static function generatePassword(int $length = 12): string
     {

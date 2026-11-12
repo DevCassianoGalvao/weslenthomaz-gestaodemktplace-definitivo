@@ -1,6 +1,10 @@
 Options -Indexes
 RewriteEngine On
 
+# Repassa o header Authorization pro PHP (cPanel/CGI costuma descartar) — usado pelo servidor MCP.
+RewriteCond %{HTTP:Authorization} .
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
 # Serve arquivos e diretórios reais diretamente (assets)
 RewriteCond %{REQUEST_FILENAME} -f [OR]
 RewriteCond %{REQUEST_FILENAME} -d

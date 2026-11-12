@@ -9,6 +9,7 @@ $topbarSections = [
     'dashboard' => 'Dashboard',
     'collaborators' => 'Colaboradores',
     'history' => 'Histórico',
+    'ai' => 'Integração IA',
 ];
 $topbarSection = $topbarSections[$active ?? ''] ?? 'Minha conta';
 $topbarName = (string) Auth::name();

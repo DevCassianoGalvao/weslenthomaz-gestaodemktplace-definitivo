@@ -32,6 +32,9 @@ $isAgency = Auth::isAdmin() || Auth::isOperator();
                 <a href="<?= url('/history') ?>" class="nav-item <?= $active === 'history' ? 'active' : '' ?>">
                     <?= Icon::svg('clock') ?><span>Histórico</span>
                 </a>
+                <a href="<?= url('/integracao-ia') ?>" class="nav-item <?= $active === 'ai' ? 'active' : '' ?>">
+                    <?= Icon::svg('sparkles') ?><span>Integração IA</span>
+                </a>
             <?php endif; ?>
         <?php else: ?>
             <a href="<?= url('/dashboard') ?>" class="nav-item active">

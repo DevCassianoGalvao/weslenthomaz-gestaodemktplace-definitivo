@@ -199,6 +199,30 @@ automaticamente) — o admin marca os canais permitidos em "Colaboradores".
 Depois da confirmação, apague `public/migrate-user-marketplaces.php` e
 `database/migrate_user_marketplaces.php`.
 
+### Integração IA (servidor MCP — ChatGPT/Claude, somente leitura)
+
+Para habilitar, abra uma vez:
+
+```
+https://gestorweslen.com.br/paineldemetricas/migrate-mcp-tokens.php
+```
+
+Cria as tabelas `mcp_tokens` (chaves de acesso, só o hash é guardado) e
+`mcp_request_log` (auditoria das consultas). Nenhum dado existente é alterado.
+Depois da confirmação, apague `public/migrate-mcp-tokens.php` e
+`database/migrate_mcp_tokens.php`.
+
+Em seguida, como admin, abra **Integração IA** no menu, gere uma chave e siga
+o passo a passo da própria tela para conectar no Claude ou no ChatGPT.
+
+- Endpoint: `POST /paineldemetricas/mcp/{chave}` (ou `POST /mcp` com
+  `Authorization: Bearer {chave}`), protocolo MCP "Streamable HTTP".
+- Abrir `/paineldemetricas/mcp` no navegador mostra "Servidor MCP ativo" —
+  útil pra confirmar que o deploy subiu.
+- A chave herda as permissões do usuário escolhido (colaborador restrito por
+  marketplace e usuário de cliente continuam restritos). Limite: 60
+  consultas por minuto por chave. Revogar na mesma tela corta o acesso na hora.
+
 Acesse no navegador:
 
 ```
