@@ -23,6 +23,10 @@ use App\Core\Icon;
                     </div>
                 <?php endif; ?>
 
+                <?php if (($_GET['deleted'] ?? '') === '1'): ?>
+                    <div class="alert-success">Período excluído. A exclusão ficou registrada no Histórico.</div>
+                <?php endif; ?>
+
                 <div class="content-header">
                     <div>
                         <h1><?= htmlspecialchars($client['name'], ENT_QUOTES, 'UTF-8') ?></h1>
@@ -69,7 +73,18 @@ use App\Core\Icon;
                                         </td>
                                     <?php endif; ?>
                                     <td><?= (int) $period['total_orders'] ?></td>
-                                    <td><a href="<?= url('/periods/' . (int) $period['id'] . '/edit') ?>">Editar</a></td>
+                                    <td>
+                                        <div style="display:flex;align-items:center;gap:16px;justify-content:flex-end;">
+                                            <a href="<?= url('/periods/' . (int) $period['id'] . '/edit') ?>">Editar</a>
+                                            <?php if (\App\Core\Auth::isAdmin()): ?>
+                                                <form method="post" action="<?= url('/periods/' . (int) $period['id'] . '/delete') ?>" style="margin:0;"
+                                                      onsubmit="return confirm('Excluir o período <?= htmlspecialchars(date('d/m/Y', strtotime($period['start_date'])) . ' a ' . date('d/m/Y', strtotime($period['end_date'])), ENT_QUOTES, 'UTF-8') ?> e todos os lançamentos dele? A exclusão fica registrada no Histórico, mas os valores deixam de contar no painel.');">
+                                                    <?= \App\Core\Csrf::field() ?>
+                                                    <button type="submit" class="link-danger">Excluir</button>
+                                                </form>
+                                            <?php endif; ?>
+                                        </div>
+                                    </td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>

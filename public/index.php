@@ -125,6 +125,7 @@ $router->get('/clients/{clientId}/periods/new', [new PeriodController(), 'create
 $router->post('/clients/{clientId}/periods', [new PeriodController(), 'store'], $agencyOnly);
 $router->get('/periods/{id}/edit', [new PeriodController(), 'edit'], $agencyOnly);
 $router->post('/periods/{id}/update', [new PeriodController(), 'update'], $agencyOnly);
+$router->post('/periods/{id}/delete', [new PeriodController(), 'delete'], $adminOnly);
 
 $router->get('/clients/{id}/dashboard', [new DashboardController(), 'client'], $agencyOnly);
 $router->get('/clients/{id}/dashboard/export', [new ExportController(), 'forClient'], $agencyOnly);

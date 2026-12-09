@@ -67,6 +67,66 @@ class Period
         ]);
     }
 
+    /**
+     * Exclui o período e seus lançamentos (entries caem por ON DELETE CASCADE).
+     * Antes de apagar, grava cada lançamento no entry_history como "delete" (com os
+     * valores que existiam), pra a exclusão ficar auditável no Histórico.
+     */
+    public static function delete(int $id, int $changedBy): void
+    {
+        $pdo = Database::connection();
+        $period = self::find($id);
+        if ($period === null) {
+            return;
+        }
+
+        $adsSupported = Entry::supportsAdsSpend();
+        $historyAds = $adsSupported && EntryHistory::supportsAdsSpend();
+
+        $pdo->beginTransaction();
+        try {
+            $stmt = $pdo->prepare(
+                'SELECT id, client_marketplace_account_id, marketplace_id, value_cents, orders_count'
+                . ($adsSupported ? ', ad_spend_cents' : '') . '
+                 FROM entries WHERE period_id = :period_id'
+            );
+            $stmt->execute(['period_id' => $id]);
+
+            foreach ($stmt->fetchAll() as $entry) {
+                $hasValues = (int) $entry['value_cents'] !== 0 || (int) $entry['orders_count'] !== 0
+                    || ($adsSupported && (int) $entry['ad_spend_cents'] !== 0);
+                if (!$hasValues) {
+                    continue;
+                }
+
+                $data = [
+                    'entry_id' => (int) $entry['id'],
+                    'period_id' => $id,
+                    'client_id' => (int) $period['client_id'],
+                    'client_marketplace_account_id' => $entry['client_marketplace_account_id'] !== null ? (int) $entry['client_marketplace_account_id'] : null,
+                    'marketplace_id' => (int) $entry['marketplace_id'],
+                    'action' => 'delete',
+                    'old_value_cents' => (int) $entry['value_cents'],
+                    'new_value_cents' => null,
+                    'old_orders_count' => (int) $entry['orders_count'],
+                    'new_orders_count' => null,
+                    'changed_by' => $changedBy,
+                ];
+                if ($historyAds) {
+                    $data['old_ad_spend_cents'] = (int) $entry['ad_spend_cents'];
+                    $data['new_ad_spend_cents'] = null;
+                }
+                EntryHistory::record($pdo, $data);
+            }
+
+            $pdo->prepare('DELETE FROM periods WHERE id = :id')->execute(['id' => $id]);
+            $pdo->commit();
+        } catch (\Throwable $e) {
+            $pdo->rollBack();
+            throw $e;
+        }
+    }
+
     public static function suggestReferenceMonth(string $startDate): string
     {
         return substr($startDate, 0, 7);

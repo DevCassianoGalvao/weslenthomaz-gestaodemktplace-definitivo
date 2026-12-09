@@ -2391,3 +2391,16 @@ button.topbar-btn { cursor: pointer; font: inherit; }
 @media (max-width: 520px) {
   .mcp-copy { flex-direction: column; }
 }
+
+/* Ação destrutiva discreta (botão com cara de link) */
+.link-danger {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--danger);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.link-danger:hover { text-decoration: underline; }

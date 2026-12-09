@@ -97,6 +97,28 @@ class PeriodController
         exit;
     }
 
+    /** Exclui um período inteiro (ex: lançamento duplicado). Só admin; a exclusão fica no Histórico. */
+    public function delete(string $id): void
+    {
+        $period = Period::find((int) $id);
+        if (!$period) {
+            http_response_code(404);
+            require __DIR__ . '/../Views/errors/404.php';
+            return;
+        }
+
+        if (!Csrf::verify($_POST['csrf_token'] ?? null)) {
+            http_response_code(400);
+            echo 'Sessão expirada, volte e tente novamente.';
+            return;
+        }
+
+        Period::delete((int) $id, (int) Auth::id());
+
+        header('Location: ' . url('/clients/' . (int) $period['client_id'] . '/periods?deleted=1'));
+        exit;
+    }
+
     public function edit(string $id): void
     {
         $period = Period::find((int) $id);
